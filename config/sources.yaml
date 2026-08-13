@@ -1,0 +1,42 @@
+# Sources and topics for the TOJO Signal Engine.
+# Claude Code: fill in real feed URLs — don't guess at IDs, look them up.
+
+podcasts:
+  - name: "Moonshots with Peter Diamandis"
+    host: "Peter Diamandis"
+    cadence: "weekly"
+    rss_url: ""   # TODO: find current feed URL
+    notes: >
+      Primary anchor source. Covers exponential tech, longevity, AI,
+      abundance framing — closely aligned with EFT's Faith & Finance /
+      emerging tech curriculum.
+
+news_sources:
+  - name: ""
+    topic: "quantum computing"
+    url: ""
+  - name: ""
+    topic: "biotech / longevity"
+    url: ""
+  - name: ""
+    topic: "frontier AI"
+    url: ""
+
+topics:
+  - quantum computing
+  - biotechnology
+  - longevity science
+  - artificial intelligence / AGI
+  - emerging tech infrastructure (hardware + software)
+  - future of education
+  - "the Singularity" / exponential change
+
+audience: >
+  Everyday people (EFT's Instagram community) who want to understand fast-
+  moving tech well enough to make real financial and educational decisions
+  about it — not researchers, not hype-chasers.
+
+output:
+  format: "reel script"
+  target_length_seconds: 60
+  scripts_dir: "content/scripts"
