@@ -2,3 +2,4 @@ pyyaml
 feedparser
 requests
 anthropic
+python-dotenv
