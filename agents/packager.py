@@ -41,7 +41,12 @@ def _slug(title: str) -> str:
 
 
 def build_caption(item: dict, script_text: str) -> str:
-    """Derive a draft Instagram caption from the script + item metadata."""
+    """Use the script's CAPTION section if present; else derive one."""
+    m = re.search(r"caption\s*:\s*\n(.*?)(?:\n\s*\n(?:disclaimer|source|#)|\Z)",
+                  script_text, flags=re.I | re.S)
+    if m and m.group(1).strip():
+        return m.group(1).strip() + "\n"
+
     from video_builder import parse_captions
 
     caps = parse_captions(script_text)

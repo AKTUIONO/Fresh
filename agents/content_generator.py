@@ -64,8 +64,11 @@ def generate_script(scored_item: dict) -> str:
     client = Anthropic()
 
     system = (
-        "You write short-form Instagram reel scripts for Elite Financial Team "
-        "(EFT), a financial-literacy brand. Follow this style guide exactly:\n\n"
+        "You are a top short-form strategist writing Instagram reel scripts for "
+        "Elite Financial Team (EFT), a financial-literacy brand. You turn "
+        "Moonshots (Peter Diamandis) episodes into reels engineered to be SENT, "
+        "SAVED, and re-watched — because in 2026 those signals, not follower "
+        "count, drive reach. Follow this formula and style guide exactly:\n\n"
         f"{_load_style_guide()}\n\n{GROUND_RULES}"
     )
 
@@ -81,12 +84,35 @@ def generate_script(scored_item: dict) -> str:
     )
 
     user = (
-        "Write one 60-second reel script from the source material below, "
-        "following the style guide's 4-part structure (Hook / Context / Why it "
-        "matters / Call to position). Output markdown with clear section "
-        "headings, an on-screen hook overlay line, the inline source citation, "
-        "and the education-not-advice disclaimer. Remember: only use what's in "
-        "the source material; flag anything you can't source.\n\n"
+        "Write one reel (target 20-30s, never over 90s) from the source "
+        "material below, following the formula: hook (lands in <1.7s) → hold → "
+        "payoff (money/skills/timing) → move (save/send/follow + timing-based "
+        "urgency, never fear or hype) → a looping last line.\n\n"
+        "Output EXACTLY these sections, with these headers, and nothing else:\n\n"
+        "# <short working title>\n\n"
+        "HOOK OPTIONS:\n"
+        "1. <hook — one of: cold-open result / contrarian / bold number / "
+        "curiosity gap / direct question>\n"
+        "2. <different hook type>\n"
+        "3. <different hook type>\n\n"
+        "ON-SCREEN BEATS:\n"
+        "- <the chosen hook, punchy, <=9 words>\n"
+        "- <beat 2, one idea>\n"
+        "- <beat 3>\n"
+        "- <payoff: what it means for you>\n"
+        "- Save this • Send it to someone • Follow @eft\n\n"
+        "VOICEOVER:\n"
+        "<40-70 words of spoken narration matching the beats, conversational, "
+        "no stage directions>\n\n"
+        "SOURCE: <Moonshots episode name/number + date if known>\n\n"
+        "CAPTION:\n"
+        "<2-3 line Instagram caption that restates the hook and adds a save "
+        "prompt, a 'send this to…' prompt, and 'Follow @eft for…', then 6-10 "
+        "relevant hashtags>\n\n"
+        "DISCLAIMER: This is education, not financial advice.\n\n"
+        "Rules: only use what's in the source material below; if a beat isn't "
+        "supported by it, write it as a clearly-labeled [NOTE: not in source] "
+        "rather than inventing a quote or stat.\n\n"
         f"---\n{source_material}"
     )
 
