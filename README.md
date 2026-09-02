@@ -30,7 +30,9 @@ tojo-signal-engine/
 │   ├── news_monitor.py         # Pulls new episodes/articles since last run (dedup via run_log.md)
 │   ├── relevance_filter.py     # Scores items against config/sources.yaml topics (keyword or LLM)
 │   ├── content_generator.py    # Turns a scored item into a reel script via Claude
-│   └── pipeline.py             # monitor → filter → generate, end-to-end
+│   ├── video_builder.py        # Renders a faceless vertical reel (captions + ffmpeg)
+│   ├── packager.py             # Bundles script + caption + reel for human review
+│   └── pipeline.py             # monitor → filter → generate → bundle, end-to-end
 ├── content/
 │   ├── style_guide.md          # Voice, format, and EFT brand rules for reels
 │   ├── scripts/                # Generated reel scripts land here
@@ -52,11 +54,25 @@ python agents/pipeline.py --dry-run
 # relevant one into content/scripts/ (needs ANTHROPIC_API_KEY):
 python agents/pipeline.py
 
+# Review bundle per episode — script + Instagram caption + faceless reel video,
+# dropped in content/output/<date>-<slug>/ for you to approve and post:
+python agents/pipeline.py --bundle
+python agents/pipeline.py --bundle --no-video   # script + caption only
+
 # Useful flags:
-python agents/pipeline.py --limit 3          # cap scripts generated this run
+python agents/pipeline.py --limit 3          # cap items processed this run
 python agents/pipeline.py --min-score 0.5    # relevance cutoff (0.0–1.0)
 python agents/pipeline.py --use-llm-scoring  # score with Claude instead of keywords
 ```
+
+## Posting (review-first)
+
+`--bundle` produces a folder per episode with the script, a ready-to-paste
+Instagram caption + hashtags, and a vertical reel video. **Nothing is posted
+automatically** — you review each bundle and post it yourself (per the
+`CLAUDE.md` "ask before publishing" rule). The reel is currently silent; a
+voiceover drops in by wiring `synthesize_voice()` in `video_builder.py` to a
+TTS provider (e.g. ElevenLabs).
 
 Each stage is also runnable on its own (`python agents/news_monitor.py`,
 `python agents/relevance_filter.py`). The model is configurable via the
@@ -72,6 +88,11 @@ Working end-to-end for the **Moonshots** podcast feed:
 - `content_generator.py` drafts a sourced, style-guide-compliant reel script
   per episode.
 
-Not yet wired: news outlets beyond the podcast (Kep to name trusted sources —
-see the open questions in `CLAUDE.md`), transcript pulls (scripts currently
-work from show notes), scheduling, and batching.
+Also working: `--bundle` turns each relevant episode into a review folder
+(script + Instagram caption + faceless reel video) for manual posting.
+
+Not yet wired: voiceover on the reels (TTS hook is stubbed in
+`video_builder.py`), news outlets beyond the podcast (Kep to name trusted
+sources — see the open questions in `CLAUDE.md`), transcript pulls (scripts
+currently work from show notes), auto-posting to Instagram, scheduling, and
+batching.

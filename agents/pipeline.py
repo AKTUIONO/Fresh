@@ -43,7 +43,8 @@ def _load_env() -> None:
         pass
 
 
-def run(min_score: float, limit: int, dry_run: bool, use_llm_scoring: bool) -> int:
+def run(min_score: float, limit: int, dry_run: bool, use_llm_scoring: bool,
+        bundle: bool = False, no_video: bool = False) -> int:
     _load_env()
     config = news_monitor.load_config()
     topics = config.get("topics", [])
@@ -84,14 +85,27 @@ def run(min_score: float, limit: int, dry_run: bool, use_llm_scoring: bool) -> i
 
     # Generate scripts for the kept items (up to --limit).
     to_generate = kept[:limit] if limit else kept
-    print(f"\nGenerating {len(to_generate)} script(s)...")
+    repo_root = Path(__file__).parent.parent
+    verb = "review bundle(s)" if bundle else "script(s)"
+    print(f"\nGenerating {len(to_generate)} {verb}...")
     for item in to_generate:
         try:
-            out_path = content_generator.generate_and_save(item)
-            print(f"  ✓ {out_path.relative_to(Path(__file__).parent.parent)}")
+            script_text = content_generator.generate_script(item)
+            if bundle:
+                import packager
+
+                out = packager.build_bundle(item, script_text, with_video=not no_video)
+            else:
+                out = content_generator.save_script(
+                    content_generator._slug(item.get("title", "untitled")), script_text
+                )
+            print(f"  ✓ {out.relative_to(repo_root)}")
         except Exception as e:  # noqa: BLE001 — report and keep going
             print(f"  ✗ {item['title']}: {e}")
 
+    if bundle:
+        print("\nReview bundles are drafts — nothing is posted. Open each folder, "
+              "check the script/caption, watch the reel, then post it yourself.")
     return 0
 
 
@@ -105,9 +119,16 @@ def main() -> None:
                         help="Monitor + score only; don't call the API or generate scripts.")
     parser.add_argument("--use-llm-scoring", action="store_true",
                         help="Use Claude for relevance scoring (needs ANTHROPIC_API_KEY).")
+    parser.add_argument("--bundle", action="store_true",
+                        help="Produce a review folder per item (script + caption + reel) "
+                             "in content/output/, instead of just a script.")
+    parser.add_argument("--no-video", action="store_true",
+                        help="With --bundle, skip the reel video (script + caption only). "
+                             "Use if ffmpeg/Pillow aren't installed.")
     args = parser.parse_args()
 
-    sys.exit(run(args.min_score, args.limit, args.dry_run, args.use_llm_scoring))
+    sys.exit(run(args.min_score, args.limit, args.dry_run, args.use_llm_scoring,
+                 args.bundle, args.no_video))
 
 
 if __name__ == "__main__":
