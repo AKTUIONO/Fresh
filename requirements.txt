@@ -2,3 +2,8 @@ pyyaml
 feedparser
 requests
 anthropic
+python-dotenv
+
+# Faceless reel video (used by --bundle; skip with --no-video if unavailable):
+pillow
+imageio-ffmpeg   # bundles a static ffmpeg; or install system ffmpeg instead
